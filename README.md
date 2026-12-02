@@ -82,6 +82,7 @@ typedef struct {
 
 ### Блок-схема алгоритма (КТ2)
 
+<img width="551" height="966" alt="image" src="https://github.com/user-attachments/assets/b8797c0c-5cd5-4449-a04a-a895e08873b0" />
 
 
 ## 2. Контрольный пример и ручная проверка
