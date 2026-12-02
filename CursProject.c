@@ -1,5 +1,6 @@
 #define _CRT_SECURE_NO_WARNINGS
 #include <stdio.h>
+#include <stdlib.h>
 #include <locale.h>
 #include <math.h>
 #include <float.h>
@@ -111,16 +112,16 @@ int main(void) {
     int new_ticks = 0;
     int new_k = 0;
 
-    setlocale(LC_ALL, "RUS");
+    setlocale(LC_ALL, "");
     init_components(comps);
     render_banner();
 
     do {
         render_menu(source, max_tick, step_k, l_min, l_max, analyzed);
-        printf("> Выберите команду: ");
+        printf("> Р’С‹Р±РµСЂРёС‚Рµ РєРѕРјР°РЅРґСѓ: ");
         scan_rc = scanf("%d", &cmd);
         if (scan_rc == EOF) {
-            printf("\nВходной поток закрыт. Выход из программы.\n");
+            printf("\nР”РѕСЃС‚РёРіРЅСѓС‚ РєРѕРЅРµС† РїРѕС‚РѕРєР° РІРІРѕРґР°. Р’С‹С…РѕРґ РёР· РїСЂРѕРіСЂР°РјРјС‹.\n");
             break;
         }
         if (scan_rc != 1) {
@@ -146,7 +147,7 @@ int main(void) {
             max_tick = fill_variant6_preset(comps);
             source = SRC_VARIANT6;
             analyzed = 0;
-            printf("\n[OK] Загружен контрольный набор варианта 6 (отсчетов: %d, пропусков: 2).\n", max_tick);
+            printf("\n[OK] Р—Р°РіСЂСѓР¶РµРЅ РєРѕРЅС‚СЂРѕР»СЊРЅС‹Р№ РЅР°Р±РѕСЂ Р’Р°СЂРёР°РЅС‚Р° 6 (РѕС‚СЃС‡РµС‚РѕРІ: %d, РїСЂРѕРїСѓСЃРєРѕРІ: 2).\n", max_tick);
             render_raw_series(comps, max_tick);
             break;
 
@@ -156,14 +157,14 @@ int main(void) {
                 max_tick = new_ticks;
                 source = SRC_MANUAL;
                 analyzed = 0;
-                printf("\n[OK] Принято отсчетов с клавиатуры: %d.\n", max_tick);
+                printf("\n[OK] РџСЂРёРЅСЏС‚Рѕ РѕС‚СЃС‡РµС‚РѕРІ РІ С‚РµР»РµРјРµС‚СЂРёСЋ: %d.\n", max_tick);
                 render_raw_series(comps, max_tick);
             }
             break;
 
         case CMD_RUN_ANALYSIS:
             if (source == SRC_EMPTY) {
-                printf("\n[!] Сначала загрузите тестовый набор [3] или введите данные вручную [4].\n\n");
+                printf("\n[!] РЎРЅР°С‡Р°Р»Р° Р·Р°РіСЂСѓР·РёС‚Рµ С‚РµСЃС‚РѕРІС‹Р№ РЅР°Р±РѕСЂ [3] РёР»Рё РІРІРµРґРёС‚Рµ РґР°РЅРЅС‹Рµ РІСЂСѓС‡РЅСѓСЋ [4].\n\n");
                 break;
             }
             err_total = 0;
@@ -174,25 +175,25 @@ int main(void) {
             analyzed = 1;
 
             printf("\n==========================================================================\n");
-            printf("  ОТЧЕТ ПО АНАЛИЗУ ДИНАМИКИ (отсчетов: %d, шаг k = %d, [%.2f; %.2f])\n",
+            printf("  РћРўР§Р•Рў РџРћ РђРќРђР›РР—РЈ РўР•Р›Р•РњР•РўР РР (РѕС‚СЃС‡РµС‚РѕРІ: %d, С€Р°Рі k = %d, [%.2f; %.2f])\n",
                 max_tick, step_k, l_min, l_max);
             printf("==========================================================================\n");
             for (idx = 0; idx < COMP_COUNT; idx++) {
                 render_component_table(&comps[idx], step_k, l_min, l_max);
             }
             render_timeline_summary(comps, max_tick);
-            printf("\n  Всего ошибок вычисления формулы Q: %d\n", err_total);
+            printf("\n  Р’СЃРµРіРѕ РѕС€РёР±РѕРє РІС‹С‡РёСЃР»РµРЅРёСЏ РјРµС‚СЂРёРєРё Q: %d\n", err_total);
             render_incident_table(incident_log, inc_total);
             printf("\n");
             break;
 
         case CMD_SHOW_INCIDENTS:
             if (source == SRC_EMPTY) {
-                printf("\n[!] Данные телеметрии еще не загружены.\n\n");
+                printf("\n[!] Р”Р°РЅРЅС‹Рµ С‚РµР»РµРјРµС‚СЂРёРё РµС‰Рµ РЅРµ Р·Р°РіСЂСѓР¶РµРЅС‹.\n\n");
                 break;
             }
             if (!analyzed) {
-                printf("\n[!] Расчет еще не выполнялся. Выберите пункт [5].\n\n");
+                printf("\n[!] РђРЅР°Р»РёР· РµС‰Рµ РЅРµ РІС‹РїРѕР»РЅСЏР»СЃСЏ. Р’С‹Р±РµСЂРёС‚Рµ РїСѓРЅРєС‚ [5].\n\n");
                 break;
             }
             render_incident_table(incident_log, inc_total);
@@ -201,18 +202,18 @@ int main(void) {
 
         case CMD_SHOW_RAW:
             if (source == SRC_EMPTY) {
-                printf("\n[!] Исходные ряды пусты. Выберите пункт [3] или [4].\n\n");
+                printf("\n[!] РСЃС…РѕРґРЅС‹С… СЂСЏРґРѕРІ РЅРµС‚. Р’С‹Р±РµСЂРёС‚Рµ РїСѓРЅРєС‚ [3] РёР»Рё [4].\n\n");
                 break;
             }
             render_raw_series(comps, max_tick);
             break;
 
         case CMD_EXIT:
-            printf("\nРабота программы завершена.\n");
+            printf("\nР Р°Р±РѕС‚Р° РїСЂРѕРіСЂР°РјРјС‹ Р·Р°РІРµСЂС€РµРЅР°.\n");
             break;
 
         default:
-            printf("\n[!] Неизвестная команда. Введите цифру от 0 до 7.\n\n");
+            printf("\n[!] РќРµРёР·РІРµСЃС‚РЅР°СЏ РєРѕРјР°РЅРґР°. Р’РІРµРґРёС‚Рµ С‡РёСЃР»Рѕ РѕС‚ 0 РґРѕ 7.\n\n");
             break;
         }
     } while (cmd != CMD_EXIT);
@@ -287,26 +288,26 @@ int read_manual_telemetry(ComponentSeries comps[COMP_COUNT], int cap) {
     int ok = 0;
     ComponentSeries draft[COMP_COUNT];
 
-    printf("\nВведите число отсчетов (1..%d): ", cap);
+    printf("\nР’РІРµРґРёС‚Рµ С‡РёСЃР»Рѕ РѕС‚СЃС‡РµС‚РѕРІ (1..%d): ", cap);
     rc = scanf("%d", &count);
     if (rc != 1 || count < 1 || count > cap) {
         flush_stdin_line();
-        printf("[!] Ошибка: нужно целое число от 1 до %d.\n\n", cap);
+        printf("[!] РћС€РёР±РєР°: РІРІРµРґРёС‚Рµ С†РµР»РѕРµ С‡РёСЃР»Рѕ РѕС‚ 1 РґРѕ %d.\n\n", cap);
         return 0;
     }
 
     init_components(draft);
     i = 0;
     while (i < count) {
-        printf("  Отсчет #%d -> RPC NIC HDD (или '-' для пропуска): ", i + 1);
+        printf("  РћС‚СЃС‡РµС‚ #%d -> RPC NIC HDD (РёР»Рё '-' РґР»СЏ РїСЂРѕРїСѓСЃРєР°): ", i + 1);
         rc = scanf("%31s %31s %31s", tok[0], tok[1], tok[2]);
         if (rc == EOF) {
-            printf("\n[!] Ввод прерван.\n\n");
+            printf("\n[!] Р’РІРѕРґ РїСЂРµСЂРІР°РЅ.\n\n");
             return 0;
         }
         if (rc != 3) {
             flush_stdin_line();
-            printf("  [!] Ошибка формата. Введите 3 значения через пробел.\n");
+            printf("  [!] РћС€РёР±РєР° С„РѕСЂРјР°С‚Р°. РЈРєР°Р¶РёС‚Рµ 3 Р·РЅР°С‡РµРЅРёСЏ С‡РµСЂРµР· РїСЂРѕР±РµР».\n");
             continue;
         }
 
@@ -330,7 +331,7 @@ int read_manual_telemetry(ComponentSeries comps[COMP_COUNT], int cap) {
 
         if (!ok) {
             flush_stdin_line();
-            printf("  [!] Некорректное число. Используйте числа или '-' для пропуска.\n");
+            printf("  [!] РќРµРєРѕСЂСЂРµРєС‚РЅРѕРµ С‡РёСЃР»Рѕ. Р”РѕРїСѓСЃРєР°СЋС‚СЃСЏ С‡РёСЃР»Р° РёР»Рё '-' РґР»СЏ РїСЂРѕРїСѓСЃРєР°.\n");
             continue;
         }
         i++;
@@ -348,18 +349,18 @@ int ask_step_k(int current_k, int max_len, int has_data) {
     int candidate = 0;
     int rc = 0;
 
-    printf("\nТекущий шаг сравнения: k = %d\n", current_k);
-    printf("Введите новый шаг k (1..%d): ", SERIES_CAP - 1);
+    printf("\nРўРµРєСѓС‰РёР№ С€Р°Рі СЃСЂР°РІРЅРµРЅРёСЏ: k = %d\n", current_k);
+    printf("Р’РІРµРґРёС‚Рµ РЅРѕРІРѕРµ Р·РЅР°С‡РµРЅРёРµ k (1..%d): ", SERIES_CAP - 1);
     rc = scanf("%d", &candidate);
     if (rc != 1 || candidate < 1 || candidate >= SERIES_CAP) {
         flush_stdin_line();
-        printf("[!] Недопустимое значение k. Оставлено k = %d.\n\n", current_k);
+        printf("[!] РќРµРєРѕСЂСЂРµРєС‚РЅРѕРµ Р·РЅР°С‡РµРЅРёРµ k. РћСЃС‚Р°РІР»РµРЅРѕ k = %d.\n\n", current_k);
         return 0;
     }
 
-    printf("[OK] Установлен шаг сравнения k = %d.\n", candidate);
+    printf("[OK] РЈСЃС‚Р°РЅРѕРІР»РµРЅ С€Р°Рі СЃСЂР°РІРЅРµРЅРёСЏ k = %d.\n", candidate);
     if (has_data && candidate >= max_len) {
-        printf("     Внимание: при k >= %d ни для одной пары не хватит предыстории.\n", max_len);
+        printf("     Р’РЅРёРјР°РЅРёРµ: РїСЂРё k >= %d РЅРё РѕРґРёРЅ РѕС‚СЃС‡РµС‚ РЅРµ Р±СѓРґРµС‚ РІС‹С‡РёСЃР»РµРЅ.\n", max_len);
     }
     printf("\n");
     return candidate;
@@ -370,18 +371,18 @@ void ask_bounds(float* l_min, float* l_max) {
     float new_max = 0.0f;
     int rc = 0;
 
-    printf("\nТекущий диапазон НОРМЫ: [%.2f; %.2f]\n", *l_min, *l_max);
-    printf("Введите новые границы Lmin и Lmax через пробел: ");
+    printf("\nРўРµРєСѓС‰РёРµ РіСЂР°РЅРёС†С‹ РЅРѕСЂРјС‹: [%.2f; %.2f]\n", *l_min, *l_max);
+    printf("Р’РІРµРґРёС‚Рµ РЅРѕРІС‹Рµ РіСЂР°РЅРёС†С‹ Lmin Рё Lmax С‡РµСЂРµР· РїСЂРѕР±РµР»: ");
     rc = scanf("%f %f", &new_min, &new_max);
     if (rc != 2 || new_min >= new_max) {
         flush_stdin_line();
-        printf("[!] Ошибка: нужно два числа, где Lmin < Lmax. Границы не изменены.\n\n");
+        printf("[!] РћС€РёР±РєР°: РІРІРµРґРёС‚Рµ РґРІР° С‡РёСЃР»Р°, РіРґРµ Lmin < Lmax. Р“СЂР°РЅРёС†С‹ РЅРµ РёР·РјРµРЅРµРЅС‹.\n\n");
         return;
     }
 
     *l_min = new_min;
     *l_max = new_max;
-    printf("[OK] Новый диапазон НОРМЫ: [%.2f; %.2f]\n\n", *l_min, *l_max);
+    printf("[OK] РќРѕРІС‹Рµ РіСЂР°РЅРёС†С‹ РЅРѕСЂРјС‹: [%.2f; %.2f]\n\n", *l_min, *l_max);
 }
 
 CalcCode evaluate_log_ratio(float curr_val, float prev_val, float* out_q) {
@@ -390,7 +391,7 @@ CalcCode evaluate_log_ratio(float curr_val, float prev_val, float* out_q) {
 
     *out_q = 0.0f;
 
-    if (!_finite(curr_val) || !_finite(prev_val)) {
+    if (!isfinite(curr_val) || !isfinite(prev_val)) {
         return CALC_NAN_VAL;
     }
 
@@ -399,7 +400,7 @@ CalcCode evaluate_log_ratio(float curr_val, float prev_val, float* out_q) {
     }
 
     ratio = curr_val / prev_val;
-    if (!_finite(ratio)) {
+    if (!isfinite(ratio)) {
         return CALC_NAN_VAL;
     }
 
@@ -408,7 +409,7 @@ CalcCode evaluate_log_ratio(float curr_val, float prev_val, float* out_q) {
     }
 
     res = logf(ratio);
-    if (!_finite(res)) {
+    if (!isfinite(res)) {
         return CALC_NAN_VAL;
     }
 
@@ -509,45 +510,45 @@ int detect_incidents(const ComponentSeries comps[COMP_COUNT], int max_tick, Inci
 
 const char* state_caption(ComponentState st) {
     if (st == STATE_ALERT) {
-        return "ТРЕВОГА";
+        return "РўСЂРµРІРѕРіР°";
     }
     if (st == STATE_FAULT) {
-        return "ОШИБКА";
+        return "РћС€РёР±РєР°";
     }
     if (st == STATE_MISSING) {
-        return "пропуск";
+        return "РџСЂРѕРїСѓСЃРє";
     }
-    return "НОРМА";
+    return "РќРѕСЂРјР°";
 }
 
 void render_banner(void) {
     printf("==========================================================================\n");
-    printf("  СИСТЕМА МОНИТОРИНГА ОБЛАЧНОЙ ИНФРАСТРУКТУРЫ  |  Вариант 6 (КТ2)\n");
-    printf("  Компоненты: RPC / NIC / HDD   |   Формула: Q[i] = ln(X[i] / X[i - k])\n");
+    printf("  РљРѕРЅС‚СЂРѕР»СЊ РґРёРЅР°РјРёРєРё С‚РµР»РµРјРµС‚СЂРёРё РѕР±Р»Р°С‡РЅРѕР№ РёРЅС„СЂР°СЃС‚СЂСѓРєС‚СѓСЂС‹  |  Р’Р°СЂРёР°РЅС‚ 6\n");
+    printf("  РљРѕРјРїРѕРЅРµРЅС‚С‹: RPC / NIC / HDD   |   Р¤РѕСЂРјСѓР»Р°: Q[i] = ln(X[i] / X[i - k])\n");
     printf("==========================================================================\n\n");
 }
 
 void render_menu(DataSource src, int max_tick, int step_k, float l_min, float l_max, int analyzed) {
-    const char* src_name = "не выбран";
+    const char* src_name = "РќРµ Р·Р°РґР°РЅ";
     if (src == SRC_VARIANT6) {
-        src_name = "вариант 6";
+        src_name = "Р’Р°СЂРёР°РЅС‚ 6";
     }
     else if (src == SRC_MANUAL) {
-        src_name = "ручной ввод";
+        src_name = "Р СѓС‡РЅРѕР№ РІРІРѕРґ";
     }
 
     printf("+------------------------------------------------------------------------+\n");
-    printf("| Источник: %-11s | Отсч.: %-2d | k = %-2d | [%.2f; %.2f] | %-7s |\n",
-        src_name, max_tick, step_k, l_min, l_max, analyzed ? "готово" : "не расч");
+    printf("| РСЃС‚РѕС‡РЅРёРє: %-11s | РћС‚СЃС‡.: %-2d | k = %-2d | [%.2f; %.2f] | %-7s |\n",
+        src_name, max_tick, step_k, l_min, l_max, analyzed ? "Р“РѕС‚РѕРІРѕ" : "РќРµ СЂР°СЃС‡");
     printf("+------------------------------------------------------------------------+\n");
-    printf("  [1] Задать шаг сравнения k\n");
-    printf("  [2] Настроить диапазон нормы [Lmin; Lmax]\n");
-    printf("  [3] Загрузить контрольный набор варианта 6 (5 отсчетов)\n");
-    printf("  [4] Ввести данные вручную с клавиатуры\n");
-    printf("  [5] Запустить анализ динамики и вывести отчет\n");
-    printf("  [6] Показать журнал инцидентов\n");
-    printf("  [7] Показать загруженные исходные ряды\n");
-    printf("  [0] Выход из программы\n");
+    printf("  [1] Р—Р°РґР°С‚СЊ С€Р°Рі СЃСЂР°РІРЅРµРЅРёСЏ k\n");
+    printf("  [2] РќР°СЃС‚СЂРѕРёС‚СЊ РґРёР°РїР°Р·РѕРЅ РЅРѕСЂРјС‹ [Lmin; Lmax]\n");
+    printf("  [3] Р—Р°РіСЂСѓР·РёС‚СЊ РєРѕРЅС‚СЂРѕР»СЊРЅС‹Р№ РЅР°Р±РѕСЂ Р’Р°СЂРёР°РЅС‚Р° 6 (5 РѕС‚СЃС‡РµС‚РѕРІ)\n");
+    printf("  [4] Р’РІРµСЃС‚Рё РґР°РЅРЅС‹Рµ РІСЂСѓС‡РЅСѓСЋ СЃ РєР»Р°РІРёР°С‚СѓСЂС‹\n");
+    printf("  [5] Р’С‹РїРѕР»РЅРёС‚СЊ СЂР°СЃС‡РµС‚ Рё РІС‹СЏРІРёС‚СЊ РёРЅС†РёРґРµРЅС‚С‹\n");
+    printf("  [6] РџРѕРєР°Р·Р°С‚СЊ Р¶СѓСЂРЅР°Р» РёРЅС†РёРґРµРЅС‚РѕРІ\n");
+    printf("  [7] РџРѕРєР°Р·Р°С‚СЊ РёСЃС…РѕРґРЅС‹Рµ Р·РЅР°С‡РµРЅРёСЏ СЂСЏРґРѕРІ\n");
+    printf("  [0] Р’С‹С…РѕРґ РёР· РїСЂРѕРіСЂР°РјРјС‹\n");
 }
 
 void render_raw_series(const ComponentSeries comps[COMP_COUNT], int max_tick) {
@@ -555,7 +556,7 @@ void render_raw_series(const ComponentSeries comps[COMP_COUNT], int max_tick) {
     int t = 0;
 
     printf("\n+------------------------------------------------------------------------+\n");
-    printf("|                    ИСХОДНЫЕ ДАННЫЕ ТЕЛЕМЕТРИИ                          |\n");
+    printf("|                    РРЎРҐРћР”РќР«Р• Р”РђРќРќР«Р• РўР•Р›Р•РњР•РўР РР                          |\n");
     printf("+------------------------------------------------------------------------+\n");
     for (c = 0; c < COMP_COUNT; c++) {
         printf("  %-3s: ", comps[c].tag);
@@ -577,9 +578,9 @@ void render_component_table(const ComponentSeries* series, int step_k, float l_m
     (void)l_min;
     (void)l_max;
 
-    printf("\n  Компонент %s:\n", series->tag);
+    printf("\n  РљРѕРјРїРѕРЅРµРЅС‚ %s:\n", series->tag);
     printf("  +-------+----------+----------+------------------+----------+\n");
-    printf("  | Отсч. |   X[i]   |  X[i-k]  |       Q[i]       |  Статус  |\n");
+    printf("  | РћС‚СЃС‡. |   X[i]   |  X[i-k]  |       Q[i]       |  РЎС‚Р°С‚СѓСЃ  |\n");
     printf("  +-------+----------+----------+------------------+----------+\n");
     for (i = 0; i < series->len; i++) {
         printf("  |  %-4d | ", series->items[i].tick);
@@ -602,16 +603,16 @@ void render_component_table(const ComponentSeries* series, int step_k, float l_m
             printf("%-16s | ", "--- (i <= k)");
         }
         else if (series->items[i].code == CALC_MISSING_DATA) {
-            printf("%-16s | ", "ПРОПУСК (нет д.)");
+            printf("%-16s | ", "РџСЂРѕРїСѓСЃРє (РЅРµС‚ Рґ.)");
         }
         else if (series->items[i].code == CALC_ZERO_DIV) {
-            printf("%-16s | ", "ОШИБКА (/0)");
+            printf("%-16s | ", "РћС€РёР±РєР° (/0)");
         }
         else if (series->items[i].code == CALC_BAD_ARG) {
-            printf("%-16s | ", "ОШИБКА (ln<=0)");
+            printf("%-16s | ", "РћС€РёР±РєР° (ln<=0)");
         }
         else if (series->items[i].code == CALC_NAN_VAL) {
-            printf("%-16s | ", "ОШИБКА (NaN)");
+            printf("%-16s | ", "РћС€РёР±РєР° (NaN)");
         }
         else {
             printf("%+16.5f | ", series->items[i].q);
@@ -628,9 +629,9 @@ void render_timeline_summary(const ComponentSeries comps[COMP_COUNT], int max_ti
     ComponentState s1 = STATE_OK;
     ComponentState s2 = STATE_OK;
 
-    printf("\n  Сводка состояний по отсчетам (инцидент = ровно один ТРЕВОГА, два НОРМА):\n");
+    printf("\n  РЎРІРѕРґРєР° СЃРѕСЃС‚РѕСЏРЅРёР№ РїРѕ РѕС‚СЃС‡РµС‚Р°Рј (РёРЅС†РёРґРµРЅС‚ = СЂРѕРІРЅРѕ РѕРґРёРЅ С‚СЂРµРІРѕРіР°, РґРІР° РЅРѕСЂРјР°):\n");
     printf("  +-------+----------+----------+----------+----------+\n");
-    printf("  | Отсч. |   RPC    |   NIC    |   HDD    | Инцидент |\n");
+    printf("  | РћС‚СЃС‡. |   RPC    |   NIC    |   HDD    | РРЅС†РёРґРµРЅС‚ |\n");
     printf("  +-------+----------+----------+----------+----------+\n");
     for (t = 0; t < max_tick; t++) {
         s0 = comps[COMP_RPC].items[t].state;
@@ -641,7 +642,7 @@ void render_timeline_summary(const ComponentSeries comps[COMP_COUNT], int max_ti
             state_caption(s0),
             state_caption(s1),
             state_caption(s2),
-            single_fault_rule(s0, s1, s2) ? "ДА" : "нет");
+            single_fault_rule(s0, s1, s2) ? "Р”Р°" : "РќРµС‚");
     }
     printf("  +-------+----------+----------+----------+----------+\n");
 }
@@ -649,9 +650,9 @@ void render_timeline_summary(const ComponentSeries comps[COMP_COUNT], int max_ti
 void render_incident_table(const Incident log_buf[], int inc_total) {
     int i = 0;
 
-    printf("\n  Журнал инцидентов (Incident { time, type, value }):\n");
+    printf("\n  Р–СѓСЂРЅР°Р» РёРЅС†РёРґРµРЅС‚РѕРІ (Incident { time, type, value }):\n");
     if (inc_total == 0) {
-        printf("  -> Инцидентов не зарегистрировано.\n");
+        printf("  -> РРЅС†РёРґРµРЅС‚РѕРІ РЅРµ Р·Р°СЂРµРіРёСЃС‚СЂРёСЂРѕРІР°РЅРѕ.\n");
         return;
     }
 
