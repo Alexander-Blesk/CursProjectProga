@@ -1,6 +1,10 @@
+#ifdef _MSC_VER
 #define _CRT_SECURE_NO_WARNINGS
+#endif
+
 #include <stdio.h>
 #include <stdlib.h>
+#include <stdbool.h>
 #include <locale.h>
 #include <math.h>
 #include <float.h>
@@ -79,19 +83,19 @@ typedef struct {
 void flush_stdin_line(void);
 void init_components(ComponentSeries comps[COMP_COUNT]);
 int fill_variant6_preset(ComponentSeries comps[COMP_COUNT]);
+bool parse_telemetry_triple(const char tok[COMP_COUNT][32], int tick, Sample out[COMP_COUNT]);
 int read_manual_telemetry(ComponentSeries comps[COMP_COUNT], int cap);
-int ask_step_k(int current_k, int max_len, int has_data);
+int ask_step_k(int current_k, int max_len, bool has_data);
 void ask_bounds(float* l_min, float* l_max);
 CalcCode evaluate_log_ratio(float curr_val, float prev_val, float* out_q);
 ComponentState classify_sample(CalcCode code, float q, float l_min, float l_max);
 int process_component_series(ComponentSeries* series, int step_k, float l_min, float l_max);
-int single_fault_rule(ComponentState rpc_st, ComponentState nic_st, ComponentState hdd_st);
+bool is_single_fault(ComponentState rpc_st, ComponentState nic_st, ComponentState hdd_st);
 int detect_incidents(const ComponentSeries comps[COMP_COUNT], int max_tick, Incident log_buf[]);
 const char* state_caption(ComponentState st);
-void render_banner(void);
-void render_menu(DataSource src, int max_tick, int step_k, float l_min, float l_max, int analyzed);
-void render_raw_series(const ComponentSeries comps[COMP_COUNT], int max_tick);
-void render_component_table(const ComponentSeries* series, int step_k, float l_min, float l_max);
+void render_menu(DataSource src, int max_tick, int step_k, float l_min, float l_max, bool analyzed);
+int render_raw_series(const ComponentSeries comps[COMP_COUNT], int max_tick);
+void render_component_table(const ComponentSeries* series, int step_k);
 void render_timeline_summary(const ComponentSeries comps[COMP_COUNT], int max_tick);
 void render_incident_table(const Incident log_buf[], int inc_total);
 
@@ -103,20 +107,20 @@ int main(void) {
     int step_k = INITIAL_STEP_K;
     float l_min = INITIAL_L_MIN;
     float l_max = INITIAL_L_MAX;
-    int analyzed = 0;
+    bool analyzed = false;
     int inc_total = 0;
-    int err_total = 0;
     int cmd = CMD_INVALID;
-    int scan_rc = 0;
-    int idx = 0;
-    int new_ticks = 0;
-    int new_k = 0;
 
     setlocale(LC_ALL, "");
     init_components(comps);
-    render_banner();
+
+    printf("==========================================================================\n");
+    printf("  Контроль динамики телеметрии облачной инфраструктуры  |  Вариант 6\n");
+    printf("  Компоненты: RPC / NIC / HDD   |   Формула: Q[i] = ln(X[i] / X[i - k])\n");
+    printf("==========================================================================\n\n");
 
     do {
+        int scan_rc = 0;
         render_menu(source, max_tick, step_k, l_min, l_max, analyzed);
         printf("> Выберите команду: ");
         scan_rc = scanf("%d", &cmd);
@@ -130,62 +134,71 @@ int main(void) {
         }
 
         switch (cmd) {
-        case CMD_SET_K:
-            new_k = ask_step_k(step_k, max_tick, source != SRC_EMPTY);
+        case CMD_SET_K: {
+            int new_k = ask_step_k(step_k, max_tick, source != SRC_EMPTY);
             if (new_k > 0) {
                 step_k = new_k;
-                analyzed = 0;
+                analyzed = false;
             }
             break;
+        }
 
         case CMD_SET_BOUNDS:
             ask_bounds(&l_min, &l_max);
-            analyzed = 0;
+            analyzed = false;
             break;
 
-        case CMD_LOAD_PRESET:
+        case CMD_LOAD_PRESET: {
+            int missing = 0;
             max_tick = fill_variant6_preset(comps);
             source = SRC_VARIANT6;
-            analyzed = 0;
-            printf("\n[OK] Загружен контрольный набор Варианта 6 (отсчетов: %d, пропусков: 2).\n", max_tick);
-            render_raw_series(comps, max_tick);
+            analyzed = false;
+            missing = render_raw_series(comps, max_tick);
+            printf("[OK] Загружен контрольный набор Варианта 6 (отсчетов: %d, пропусков: %d).\n\n",
+                max_tick, missing);
             break;
+        }
 
-        case CMD_MANUAL_INPUT:
-            new_ticks = read_manual_telemetry(comps, SERIES_CAP);
+        case CMD_MANUAL_INPUT: {
+            int new_ticks = read_manual_telemetry(comps, SERIES_CAP);
             if (new_ticks > 0) {
+                int missing = 0;
                 max_tick = new_ticks;
                 source = SRC_MANUAL;
-                analyzed = 0;
-                printf("\n[OK] Принято отсчетов в телеметрию: %d.\n", max_tick);
-                render_raw_series(comps, max_tick);
+                analyzed = false;
+                missing = render_raw_series(comps, max_tick);
+                printf("[OK] Принято отсчетов в телеметрию: %d (пропусков: %d).\n\n",
+                    max_tick, missing);
             }
             break;
+        }
 
-        case CMD_RUN_ANALYSIS:
+        case CMD_RUN_ANALYSIS: {
+            int idx = 0;
+            int err_total = 0;
             if (source == SRC_EMPTY) {
                 printf("\n[!] Сначала загрузите тестовый набор [3] или введите данные вручную [4].\n\n");
                 break;
             }
-            err_total = 0;
             for (idx = 0; idx < COMP_COUNT; idx++) {
                 err_total += process_component_series(&comps[idx], step_k, l_min, l_max);
             }
             inc_total = detect_incidents(comps, max_tick, incident_log);
-            analyzed = 1;
+            analyzed = true;
 
             printf("\n==========================================================================\n");
             printf("  ОТЧЕТ ПО АНАЛИЗУ ТЕЛЕМЕТРИИ (отсчетов: %d, шаг k = %d, [%.2f; %.2f])\n",
                 max_tick, step_k, l_min, l_max);
             printf("==========================================================================\n");
             for (idx = 0; idx < COMP_COUNT; idx++) {
-                render_component_table(&comps[idx], step_k, l_min, l_max);
+                render_component_table(&comps[idx], step_k);
             }
             render_timeline_summary(comps, max_tick);
             printf("\n  Всего ошибок вычисления метрики Q: %d\n", err_total);
             render_incident_table(incident_log, inc_total);
             printf("\n");
             break;
+        }
 
         case CMD_SHOW_INCIDENTS:
             if (source == SRC_EMPTY) {
@@ -277,15 +290,36 @@ int fill_variant6_preset(ComponentSeries comps[COMP_COUNT]) {
     return 5;
 }
 
+bool parse_telemetry_triple(const char tok[COMP_COUNT][32], int tick, Sample out[COMP_COUNT]) {
+    int c = 0;
+    for (c = 0; c < COMP_COUNT; c++) {
+        out[c].tick = tick;
+        out[c].q = 0.0f;
+        out[c].code = CALC_NO_PREV;
+        out[c].state = STATE_OK;
+
+        if (tok[c][0] == '-' && tok[c][1] == '\0') {
+            out[c].present = 0;
+            out[c].value = 0.0f;
+        }
+        else {
+            char* endptr = NULL;
+            double parsed = strtod(tok[c], &endptr);
+            if (endptr == tok[c] || *endptr != '\0' || !isfinite(parsed) || fabs(parsed) > FLT_MAX) {
+                return false;
+            }
+            out[c].present = 1;
+            out[c].value = (float)parsed;
+        }
+    }
+    return true;
+}
+
 int read_manual_telemetry(ComponentSeries comps[COMP_COUNT], int cap) {
     int count = 0;
     int i = 0;
     int c = 0;
     int rc = 0;
-    char tok[COMP_COUNT][32];
-    char* endptr = NULL;
-    float parsed = 0.0f;
-    int ok = 0;
     ComponentSeries draft[COMP_COUNT];
 
     printf("\nВведите число отсчетов (1..%d): ", cap);
@@ -297,8 +331,10 @@ int read_manual_telemetry(ComponentSeries comps[COMP_COUNT], int cap) {
     }
 
     init_components(draft);
-    i = 0;
     while (i < count) {
+        char tok[COMP_COUNT][32];
+        Sample parsed_row[COMP_COUNT];
+
         printf("  Отсчет #%d -> RPC NIC HDD (или '-' для пропуска): ", i + 1);
         rc = scanf("%31s %31s %31s", tok[0], tok[1], tok[2]);
         if (rc == EOF) {
@@ -311,28 +347,14 @@ int read_manual_telemetry(ComponentSeries comps[COMP_COUNT], int cap) {
             continue;
         }
 
-        ok = 1;
-        for (c = 0; c < COMP_COUNT; c++) {
-            draft[c].items[i].tick = i + 1;
-            if (tok[c][0] == '-' && tok[c][1] == '\0') {
-                draft[c].items[i].present = 0;
-                draft[c].items[i].value = 0.0f;
-            }
-            else {
-                parsed = (float)strtod(tok[c], &endptr);
-                if (endptr == tok[c] || *endptr != '\0') {
-                    ok = 0;
-                    break;
-                }
-                draft[c].items[i].present = 1;
-                draft[c].items[i].value = parsed;
-            }
+        if (!parse_telemetry_triple(tok, i + 1, parsed_row)) {
+            flush_stdin_line();
+            printf("  [!] Некорректное число или переполнение. Допускаются числа или '-'.\n");
+            continue;
         }
 
-        if (!ok) {
-            flush_stdin_line();
-            printf("  [!] Некорректное число. Допускаются числа или '-' для пропуска.\n");
-            continue;
+        for (c = 0; c < COMP_COUNT; c++) {
+            draft[c].items[i] = parsed_row[c];
         }
         i++;
     }
@@ -345,7 +367,7 @@ int read_manual_telemetry(ComponentSeries comps[COMP_COUNT], int cap) {
     return count;
 }
 
-int ask_step_k(int current_k, int max_len, int has_data) {
+int ask_step_k(int current_k, int max_len, bool has_data) {
     int candidate = 0;
     int rc = 0;
 
@@ -466,14 +488,14 @@ int process_component_series(ComponentSeries* series, int step_k, float l_min, f
     return faults;
 }
 
-int single_fault_rule(ComponentState rpc_st, ComponentState nic_st, ComponentState hdd_st) {
-    int a1 = (rpc_st == STATE_ALERT);
-    int a2 = (nic_st == STATE_ALERT);
-    int a3 = (hdd_st == STATE_ALERT);
+bool is_single_fault(ComponentState rpc_st, ComponentState nic_st, ComponentState hdd_st) {
+    bool a1 = (rpc_st == STATE_ALERT);
+    bool a2 = (nic_st == STATE_ALERT);
+    bool a3 = (hdd_st == STATE_ALERT);
 
-    int ok1 = (rpc_st == STATE_OK);
-    int ok2 = (nic_st == STATE_OK);
-    int ok3 = (hdd_st == STATE_OK);
+    bool ok1 = (rpc_st == STATE_OK);
+    bool ok2 = (nic_st == STATE_OK);
+    bool ok3 = (hdd_st == STATE_OK);
 
     return (a1 && ok2 && ok3) || (ok1 && a2 && ok3) || (ok1 && ok2 && a3);
 }
@@ -481,17 +503,17 @@ int single_fault_rule(ComponentState rpc_st, ComponentState nic_st, ComponentSta
 int detect_incidents(const ComponentSeries comps[COMP_COUNT], int max_tick, Incident log_buf[]) {
     int t = 0;
     int total = 0;
-    int c = 0;
-    ComponentState st[COMP_COUNT];
-    float alert_q = 0.0f;
 
     for (t = 0; t < max_tick && total < INCIDENT_CAP; t++) {
+        int c = 0;
+        ComponentState st[COMP_COUNT];
+
         for (c = 0; c < COMP_COUNT; c++) {
             st[c] = comps[c].items[t].state;
         }
 
-        if (single_fault_rule(st[COMP_RPC], st[COMP_NIC], st[COMP_HDD])) {
-            alert_q = 0.0f;
+        if (is_single_fault(st[COMP_RPC], st[COMP_NIC], st[COMP_HDD])) {
+            float alert_q = 0.0f;
             for (c = 0; c < COMP_COUNT; c++) {
                 if (st[c] == STATE_ALERT) {
                     alert_q = comps[c].items[t].q;
@@ -521,14 +543,7 @@ const char* state_caption(ComponentState st) {
     return "Норма";
 }
 
-void render_banner(void) {
-    printf("==========================================================================\n");
-    printf("  Контроль динамики телеметрии облачной инфраструктуры  |  Вариант 6\n");
-    printf("  Компоненты: RPC / NIC / HDD   |   Формула: Q[i] = ln(X[i] / X[i - k])\n");
-    printf("==========================================================================\n\n");
-}
-
-void render_menu(DataSource src, int max_tick, int step_k, float l_min, float l_max, int analyzed) {
+void render_menu(DataSource src, int max_tick, int step_k, float l_min, float l_max, bool analyzed) {
     const char* src_name = "Не задан";
     if (src == SRC_VARIANT6) {
         src_name = "Вариант 6";
@@ -551,9 +566,10 @@ void render_menu(DataSource src, int max_tick, int step_k, float l_min, float l_
     printf("  [0] Выход из программы\n");
 }
 
-void render_raw_series(const ComponentSeries comps[COMP_COUNT], int max_tick) {
+int render_raw_series(const ComponentSeries comps[COMP_COUNT], int max_tick) {
     int c = 0;
     int t = 0;
+    int missing_count = 0;
 
     printf("\n+------------------------------------------------------------------------+\n");
     printf("|                    ИСХОДНЫЕ ДАННЫЕ ТЕЛЕМЕТРИИ                          |\n");
@@ -566,17 +582,17 @@ void render_raw_series(const ComponentSeries comps[COMP_COUNT], int max_tick) {
             }
             else {
                 printf("[t=%d:   --- ] ", t + 1);
+                missing_count++;
             }
         }
         printf("\n");
     }
     printf("\n");
+    return missing_count;
 }
 
-void render_component_table(const ComponentSeries* series, int step_k, float l_min, float l_max) {
+void render_component_table(const ComponentSeries* series, int step_k) {
     int i = 0;
-    (void)l_min;
-    (void)l_max;
 
     printf("\n  Компонент %s:\n", series->tag);
     printf("  +-------+----------+----------+------------------+----------+\n");
@@ -625,24 +641,21 @@ void render_component_table(const ComponentSeries* series, int step_k, float l_m
 
 void render_timeline_summary(const ComponentSeries comps[COMP_COUNT], int max_tick) {
     int t = 0;
-    ComponentState s0 = STATE_OK;
-    ComponentState s1 = STATE_OK;
-    ComponentState s2 = STATE_OK;
 
     printf("\n  Сводка состояний по отсчетам (инцидент = ровно один тревога, два норма):\n");
     printf("  +-------+----------+----------+----------+----------+\n");
     printf("  | Отсч. |   RPC    |   NIC    |   HDD    | Инцидент |\n");
     printf("  +-------+----------+----------+----------+----------+\n");
     for (t = 0; t < max_tick; t++) {
-        s0 = comps[COMP_RPC].items[t].state;
-        s1 = comps[COMP_NIC].items[t].state;
-        s2 = comps[COMP_HDD].items[t].state;
+        ComponentState s0 = comps[COMP_RPC].items[t].state;
+        ComponentState s1 = comps[COMP_NIC].items[t].state;
+        ComponentState s2 = comps[COMP_HDD].items[t].state;
         printf("  |  %-4d | %-8s | %-8s | %-8s |   %-6s |\n",
             t + 1,
             state_caption(s0),
             state_caption(s1),
             state_caption(s2),
-            single_fault_rule(s0, s1, s2) ? "Да" : "Нет");
+            is_single_fault(s0, s1, s2) ? "Да" : "Нет");
     }
     printf("  +-------+----------+----------+----------+----------+\n");
 }
