@@ -95,7 +95,7 @@ typedef struct {
    * **[7]** — просмотр исходных рядов (`render_raw_series`): отображение загруженной телеметрии.
    * **[0]** — завершение работы.
 
-### Блок-схема алгоритма (КТ2)
+### Блок-схема алгоритма
 
 <img width="551" height="966" alt="image" src="https://github.com/user-attachments/assets/b8797c0c-5cd5-4449-a04a-a895e08873b0" />
 
