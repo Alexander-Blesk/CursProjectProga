@@ -82,31 +82,19 @@ typedef struct {
 
 ## 1. Описание алгоритма и блок-схема
 
-X1, X2, ..., Xn (входные ряды RPC / NIC / HDD)
-  |
-  v
-Выбор пары (X[i - k], X[i]) при шаге k
-  |-- i < k --------------------------------► CALC_NO_PREV ------► ПРОПУСК / НОРМА
-  |-- нет X[i] или X[i - k] (present == 0) ► CALC_MISSING_DATA ► ПРОПУСК
-  +-- i >= k и оба отсчета есть
-        |
-        v
-  Проверка ОДЗ и расчет Q[i] = ln(X[i] / X[i - k])
-        |-- |X[i - k]| < eps --► CALC_ZERO_DIV --► ОШИБКА
-        |-- X[i] / X[i - k] <= 0 ► CALC_BAD_ARG ---► ОШИБКА
-        |-- !isfinite(...) ------► CALC_NAN_VAL ---► ОШИБКА
-        +-- CALC_VALID (Q вычислено)
-              |
-              v
-        CONTROL: Q[i] в [L_min; L_max] ?
-              |-- Да  --► STATE = НОРМА
-              +-- Нет --► STATE = ТРЕВОГА
-                            |
-                            v
-        Проверка правила "ровно один ТРЕВОГА, два НОРМА"
-                            |
-                            v
-        Регистрация инцидента Incident { time, type, value }
+* **Вход:** $X_1, X_2, \dots, X_n$ (ряды `RPC` / `NIC` / `HDD`)
+* **Выбор пары $(X[i - k], X[i])$ при шаге $k$:**
+  * если $i < k$ $\rightarrow$ `CALC_NO_PREV` $\rightarrow$ **ПРОПУСК / НОРМА**
+  * если нет $X[i]$ или $X[i - k]$ (`present == 0`) $\rightarrow$ `CALC_MISSING_DATA` $\rightarrow$ **ПРОПУСК**
+  * если $i \ge k$ и оба отсчёта присутствуют:
+    * **Проверка ОДЗ и расчёт $Q[i] = \ln(X[i] / X[i - k])$:**
+      * $\vert{}X[i - k]\vert{} < \varepsilon$ $\rightarrow$ `CALC_ZERO_DIV` $\rightarrow$ **ОШИБКА**
+      * $X[i] / X[i - k] \le 0$ $\rightarrow$ `CALC_BAD_ARG` $\rightarrow$ **ОШИБКА**
+      * `!isfinite(...)` $\rightarrow$ `CALC_NAN_VAL` $\rightarrow$ **ОШИБКА**
+      * `CALC_VALID` ($Q[i]$ вычислено):
+        * **Контроль диапазона $Q[i] \in [L_{\min}; L_{\max}]$:**
+          * Да $\rightarrow$ `STATE = НОРМА`
+          * Нет $\rightarrow$ `STATE = ТРЕВОГА` $\rightarrow$ **Проверка правила «ровно один ТРЕВОГА, два НОРМА»** $\rightarrow$ **Регистрация инцидента `Incident { time, type, value }`**
 
 ### Порядок работы программы
 
