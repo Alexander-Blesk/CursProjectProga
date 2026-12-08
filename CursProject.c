@@ -1,5 +1,3 @@
-#define _CRT_SECURE_NO_WARNINGS
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdbool.h>
@@ -108,6 +106,12 @@ int main(void) {
     bool analyzed = false;
     int inc_total = 0;
     int cmd = CMD_INVALID;
+    int scan_rc = 0;
+    int new_k = 0;
+    int missing = 0;
+    int new_ticks = 0;
+    int idx = 0;
+    int err_total = 0;
 
     setlocale(LC_ALL, "");
     init_components(comps);
@@ -118,7 +122,6 @@ int main(void) {
     printf("==========================================================================\n\n");
 
     do {
-        int scan_rc = 0;
         render_menu(source, max_tick, step_k, l_min, l_max, analyzed);
         printf("> Выберите команду: ");
         scan_rc = scanf("%d", &cmd);
@@ -132,22 +135,20 @@ int main(void) {
         }
 
         switch (cmd) {
-        case CMD_SET_K: {
-            int new_k = ask_step_k(step_k, max_tick, source != SRC_EMPTY);
+        case CMD_SET_K:
+            new_k = ask_step_k(step_k, max_tick, source != SRC_EMPTY);
             if (new_k > 0) {
                 step_k = new_k;
                 analyzed = false;
             }
             break;
-        }
 
         case CMD_SET_BOUNDS:
             ask_bounds(&l_min, &l_max);
             analyzed = false;
             break;
 
-        case CMD_LOAD_PRESET: {
-            int missing = 0;
+        case CMD_LOAD_PRESET:
             max_tick = fill_variant6_preset(comps);
             source = SRC_VARIANT6;
             analyzed = false;
@@ -155,12 +156,10 @@ int main(void) {
             printf("[OK] Загружен контрольный набор Варианта 6 (отсчетов: %d, пропусков: %d).\n\n",
                 max_tick, missing);
             break;
-        }
 
-        case CMD_MANUAL_INPUT: {
-            int new_ticks = read_manual_telemetry(comps, SERIES_CAP);
+        case CMD_MANUAL_INPUT:
+            new_ticks = read_manual_telemetry(comps, SERIES_CAP);
             if (new_ticks > 0) {
-                int missing = 0;
                 max_tick = new_ticks;
                 source = SRC_MANUAL;
                 analyzed = false;
@@ -169,15 +168,13 @@ int main(void) {
                     max_tick, missing);
             }
             break;
-        }
 
-        case CMD_RUN_ANALYSIS: {
-            int idx = 0;
-            int err_total = 0;
+        case CMD_RUN_ANALYSIS:
             if (source == SRC_EMPTY) {
                 printf("\n[!] Сначала загрузите тестовый набор [3] или введите данные вручную [4].\n\n");
                 break;
             }
+            err_total = 0;
             for (idx = 0; idx < COMP_COUNT; idx++) {
                 err_total += process_component_series(&comps[idx], step_k, l_min, l_max);
             }
@@ -196,7 +193,6 @@ int main(void) {
             render_incident_table(incident_log, inc_total);
             printf("\n");
             break;
-        }
 
         case CMD_SHOW_INCIDENTS:
             if (source == SRC_EMPTY) {
@@ -290,6 +286,9 @@ int fill_variant6_preset(ComponentSeries comps[COMP_COUNT]) {
 
 bool parse_telemetry_triple(const char tok[COMP_COUNT][32], int tick, Sample out[COMP_COUNT]) {
     int c = 0;
+    char* endptr = NULL;
+    double parsed = 0.0;
+
     for (c = 0; c < COMP_COUNT; c++) {
         out[c].tick = tick;
         out[c].q = 0.0f;
@@ -301,8 +300,8 @@ bool parse_telemetry_triple(const char tok[COMP_COUNT][32], int tick, Sample out
             out[c].value = 0.0f;
         }
         else {
-            char* endptr = NULL;
-            double parsed = strtod(tok[c], &endptr);
+            endptr = NULL;
+            parsed = strtod(tok[c], &endptr);
             if (endptr == tok[c] || *endptr != '\0' || !isfinite(parsed) || fabs(parsed) > FLT_MAX) {
                 return false;
             }
@@ -318,6 +317,8 @@ int read_manual_telemetry(ComponentSeries comps[COMP_COUNT], int cap) {
     int i = 0;
     int c = 0;
     int rc = 0;
+    char tok[COMP_COUNT][32];
+    Sample parsed_row[COMP_COUNT];
     ComponentSeries draft[COMP_COUNT];
 
     printf("\nВведите число отсчетов (1..%d): ", cap);
@@ -330,9 +331,6 @@ int read_manual_telemetry(ComponentSeries comps[COMP_COUNT], int cap) {
 
     init_components(draft);
     while (i < count) {
-        char tok[COMP_COUNT][32];
-        Sample parsed_row[COMP_COUNT];
-
         printf("  Отсчет #%d -> RPC NIC HDD (или '-' для пропуска): ", i + 1);
         rc = scanf("%31s %31s %31s", tok[0], tok[1], tok[2]);
         if (rc == EOF) {
@@ -501,17 +499,17 @@ bool is_single_fault(ComponentState rpc_st, ComponentState nic_st, ComponentStat
 int detect_incidents(const ComponentSeries comps[COMP_COUNT], int max_tick, Incident log_buf[]) {
     int t = 0;
     int total = 0;
+    int c = 0;
+    ComponentState st[COMP_COUNT];
+    float alert_q = 0.0f;
 
     for (t = 0; t < max_tick && total < INCIDENT_CAP; t++) {
-        int c = 0;
-        ComponentState st[COMP_COUNT];
-
         for (c = 0; c < COMP_COUNT; c++) {
             st[c] = comps[c].items[t].state;
         }
 
         if (is_single_fault(st[COMP_RPC], st[COMP_NIC], st[COMP_HDD])) {
-            float alert_q = 0.0f;
+            alert_q = 0.0f;
             for (c = 0; c < COMP_COUNT; c++) {
                 if (st[c] == STATE_ALERT) {
                     alert_q = comps[c].items[t].q;
