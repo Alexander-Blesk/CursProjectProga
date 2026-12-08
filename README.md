@@ -1,6 +1,6 @@
-Курсовой проект: Контроль облачной инфраструктуры
+# Курсовой проект: Контроль облачной инфраструктуры
 
-Назначение и параметры индивидуального задания (Вариант 6)
+## Назначение и параметры индивидуального задания (Вариант 6)
 
 Разработанная на языке C консольная программа обрабатывает телеметрические ряды трех компонентов облачной инфраструктуры, вычисляет логарифмический показатель динамики Q, оценивает выход показателя за допустимый диапазон и регистрирует инциденты при возникновении единичного отказа.
 
@@ -16,7 +16,7 @@
 
 RPC;4;47.0;HDD;1;33.9;NIC;3;57.0;RPC;1;45.5;NIC;2;53.6;RPC;5;52.9;NIC;5;53.0;NIC;1;55.6;HDD;4;31.6;RPC;2;46.0;HDD;5;30.9;RPC;3;46.5;HDD;3;32.4
 
-Описание входных данных X
+## Описание входных данных X
 
 Система анализирует дискретные временные ряды телеметрии трех подсистем облачного узла (t = 1, 2, ..., N):
 
@@ -32,7 +32,7 @@ HDD | Время отклика / интенсивность операций в
   - для NIC (55.6–57.0 Мбит/с) добавлен пропуск на t = 4, чтобы проверить игнорирование такта при отсутствии текущего измерения X[i];
   - для HDD (33.9–30.9 мс) добавлен пропуск на t = 2, чтобы проверить корректный пропуск расчета на t = 5, когда отсутствует опорное значение X[i - k] = X[2].
 
-Расчетная модель и критерии контроля
+## Расчетная модель и критерии контроля
 
 1. Показатель динамики Q (логарифм отношения): Q[i] = ln(X[i] / X[i - k]). Вычисление проводится для отсчетов с индексом i >= k (при 0-индексации) по паре текущее/предыдущее на шаге k:
   - для первых k отсчетов (i < k) предыстория отсутствует (CALC_NO_PREV), расчет пропускается, статус — НОРМА;
@@ -47,7 +47,7 @@ HDD | Время отклика / интенсивность операций в
    Incident(t) = (A_RPC[t] AND N_NIC[t] AND N_HDD[t]) OR (N_RPC[t] AND A_NIC[t] AND N_HDD[t]) OR (N_RPC[t] AND N_NIC[t] AND A_HDD[t]),
    где A_c[t] означает (state_c[t] = ТРЕВОГА), N_c[t] означает (state_c[t] = НОРМА).
 
-Представление данных
+## Представление данных
 
 В программе не используются глобальные переменные; состояния и коды операций описаны перечислениями (ComponentId, CalcCode, ComponentState, DataSource, MenuCommand), а телеметрия и журнал инцидентов хранятся в статических массивах структур (SERIES_CAP = 100, INCIDENT_CAP = 100):
 
@@ -75,10 +75,10 @@ typedef struct {
 В поле value структуры Incident сохраняется значение показателя Q[i] того компонента, который вызвал состояние ТРЕВОГА.
 
 --------------------------------------------------------------------------
-1. Описание алгоритма и блок-схема
---------------------------------------------------------------------------
 
-Порядок работы программы
+# 1. Описание алгоритма и блок-схема
+
+## Порядок работы программы
 
 1. При старте инициализируется массив компонентов comps[3] (init_components), устанавливаются шаг по умолчанию k = 3, диапазон нормы [-1.50; 20.00], пустой источник данных (SRC_EMPTY) и признак отсутствия расчета (analyzed = 0), выводится приветственная шапка программы в main.
 2. Запускается основной цикл do-while, в котором отображается панель текущего режима и список команд (render_menu), считывается команда cmd (с защитой от некорректного ввода и EOF) и выполняется ветвление switch:
@@ -91,17 +91,17 @@ typedef struct {
   - [7] — просмотр исходных рядов (render_raw_series): отображение загруженной телеметрии.
   - [0] — завершение работы.
 
-Блок-схема алгоритма
+## Блок-схема алгоритма
 
 <img width="551" height="966" alt="image" src="https://github.com/user-attachments/assets/b8797c0c-5cd5-4449-a04a-a895e08873b0" />
 
 <a href="https://app.diagrams.net/?splash=0#R7V1rc9q4Gv41zCQf0pHk%2B0cuydmd6em2285svzFecMAnxuIY05D99SvLsq0bxIBd2EWZjjGyZNl63rvelw6s8Wr3nyxcL%2F%2BL51EyQGC%2BG1iTAUIQAUA%2BipY31uJWLYssnrO2puFr%2FFfEGqtu23gebYSOOcZJHq%2FFxhlO02iWC21hluFXsdszTsRZ1%2BEiUhq%2BzsJEbf0jnufL6ukc0Fz4JYoXy2pqx2dXVmHVmzVsluEcv3JN1uPAGmcY5%2BXZajeOkmL5qoUpxz3tuVo%2FWRaleZsBeZyTt6KDfoTJlr3gYAIGASyOoxE9PtLj8GEwgQMf0qNDm8rjmB7JTICePNEOgOtQjodce3n0uKuIa5%2FQo0%2F7P1W3tZUOE9phxJ4HgTv64PWN6sl8cSRpL17YvWcY5G8Vsnm0I8s2WuarhDRAcrrJM%2FwSjXGCM9KS4pT0HD3HSSI1hUm8SMnXJHou7vAjyvKYUMyQNa%2Fi%2BbyYZPS6jPPo6zqcFTO%2BEgYhbRnepvOoQAQUN8dpzmge%2BtV39oiQfa8mHyAL0D%2FSzlAkE0e7vdQAaxoj7BnhVZRnb6QLG2AzqmSMWRHpa0PkdkXJS46%2BLYfxFuOrRX3jhvLICSM%2BPSGm000eZrmeFCccoh6HZUWcMozNgsI9S84hHGYzttwOkLAly%2FtM%2FxRC4Be%2BvFJJAvjBkUBE%2FYJmBY6Amq%2BiFuhAc7sALU7X2z2gIY6rHU5wIMaSCHyHHz58TweIPIm1C8lq3P3%2BmcxJ%2FoFPv7KTXyaT%2B%2FLspfz4uIrT6izcKdATgbouTsn6hUkSJXiRhSty63WUxeT9oky%2B9rm58B6lPMe7qFJHVDaUp%2BifSTZQJBtoOwrdIEdDOLbfBeHM8Gq9l25KoV5qjFI%2FUFHO9MCQUxrjSuHULRNO7Uw4giPLNuRIbVbcrZi0sD3AXsLbK1hAG3L5p5GEI5IEwV8hCejpSKITWTKbJvnUUoiCIoXcJKcvCayB9aTissSrP7ebfyMmvqiTLaCKd4g0mLigE%2FkOFDxinnNuij9sIPKHFahYeL2p2mW4mc7DPNRLTUnDkuO4hd1MJWUjFL8PnFE8cCbVSKqki7aHl6L1thhPEoa201IYeqAbYRinM70spLxXSsVCIMIb40LoScB4SAHG740LV%2FFmE6cLPRPyju8j5wpbFXNS66WwQ8AXjtUqYTrmWPHrt%2BG3R7lPNQkYDMvzR67Fokc6STC8MZpwHVFL2q6GWV0NUTjdaMnCcnnRa8rGcnmhArRxdvbESmwuqMF7TI9iQKOIjNzfkjx2RYgdpyXE3cjjFE%2FXWfTjUHzCqSNL5yFLj4KzcrqwmDRigokM6jEF4OYEhKg0HFdjRju9mdHrMM5O9HafxGgm7cwJkcZkGwvG2s35rr4IsKsTD7A335XASr4oCmDzHKdkne%2B%2B33MmdQ3ewBtz1rU3LtXFgqoLysIwenB1AxvQn7gbcKMLCXFb1rolwu9ZKn8jHfx%2BJ7HrKNvD3qXkpUI98JttlWBYSWFwR%2B5einOQpLW1UDBpGY8KP923FfbvTsbfhjzyNMd5mFAvYnRr%2BkCmF1t1ImDQmz6Yhcls%2Bn%2BFZJ4PiXPwwLH3l3cMhCS945159HTbysGVtkg0sW6t9u%2FGPZiRN8twosA9%2Fu3Tt99%2F%2B7gfysZ3KHc9eBNxVEdoxBGLekS4uzEdIO1oBKjljobXiQ4Ik0izf7lXWg8RZ5Q7zY4Z8%2BktY6YXENp2O0a1%2FG6cvGzVHkHjXFWM54muOQQa6wvavcEWF7FSeGCjIr7ZYKm8ZUFcoJ%2B5Z0FwmRYe0OFNpMLUKXoyc%2FRGd5csT4ZKs70Erf6wKoKY6XtBzPTWtl8lUFDbuEI3jgI%2BkF1Tx40O5dgIGRBNkGnEhZFdXVSJMuWX8oNqQJaFw7mNTRyjmYycuNyWB7%2FpWKVsUV6P5wSAaYIXRLFSvWrSeE4U8BJ9Wo4m8NFffkCUzvX0OdSl5FBiu%2BlkPahkXWlc0f52L3EaTZ%2FDbaIXKkOgpONOqgzLwnI6Nf3qFLdnLMuXIlaG2trfN6WjUNBGBgS9Ob5EAGuTFSgWfLruE6d0ILet0eSr%2FMo0A6%2BLiAFClBZVPuzjixQR5WzHWwxlugr8fjvvq6MUsQJ8ZLyvNt6XLomoL%2B8rUj1iZfmj%2BSKqagtwli%2FxAqdh8ti0SrUJTZ%2BPGK8ZLP%2BL8vyNrWi4zfGhAoo24Oj6yqCVb1I8%2FmFoyNvibTaLNEUG5GwR5UoiuwpmFiVhHv8QZ9Ih08BSj26HFDJIKUhxlQUiUlXm%2BCWAsgxQClBNJr%2BEU53OfQmkbL05UuXCGtS4ZHtJEoKDOu0BfECCUnuAbK37B9Ux7KfKSaADkU8WvwT7ua0S5QwT7mVCLnB%2BiBWl8ORDFYk8DuFhloVvXIc1jtN8w839uWhoJg6kXEzLkqqM3%2BkPIfNZ9g2w7cMDyEn5zCcTqGcItAWBijUnsn5nTv8xqgL8LFXhG1WhETd1mKYvU%2B1YSYKkeKgkSc7n88Dw%2BZl8zlW8XCWnQ2BM%2FZPBbSpXrtLgh9Bge9j65yqPRGS5gpXrZFtkJPNZAFc1JdfJuCZSpmLZVAGJSNbFI5fw1KFt%2BLAFdlyBjwgeK%2F24ThnrGPV5GqpNgcZ1ilfXiFfVveWKauQto7oA4yIi1jNs%2BM4WElcgI0JXV1Vcp4D1jfI8D9%2Bq5OI6xWxgxKwCZlMkI4cSqiqMi6RQAAOVApXwYzV9oXVsyNeX0hXt4PDmkdwfQiZ1O4sRI5MppWNz7gdPrpV2nMvTjsndUmmn%2FjmEa6Ubj%2F1m2AXpxgTIVLrhSqivlXIC17o05diGcjRh8qYEuL9MqGOJR01jcd5JlLGc8wbYNjoqsUbq3wF1mhw9XS4zXwat2YFNL%2BY2mUS91rtwqQ4%2BvH03OmVfIkUPOnLhst9xBh3yDKcrhIL1NQusTPYiHO6b4POpvM1Xy15lgBIFBtzD%2FCgWPIv4coWrV7m7YAGjnM%2FFuKlOvUoGtkzoUQVUKChvD%2BfPDQRAy%2FePiwTYntWtBWaZ2OOeSADq19M6Ow7gQOe4gpmjB5xp7pOvzX9CWHZv%2FjNH6%2FFv" target="_blank" rel="noopener noreferrer">Открыть блок-схему алгоритма в draw.io</a>
 
 --------------------------------------------------------------------------
-2. Контрольный пример и ручная проверка
---------------------------------------------------------------------------
 
-Упорядоченные измерения варианта 6 (5 отсчетов, 13 записей)
+# 2. Контрольный пример и ручная проверка
+
+## Упорядоченные измерения варианта 6 (5 отсчетов, 13 записей)
 
 Отсчет t | RPC | NIC | HDD
 1 | 45.5 | 55.6 | 33.9
@@ -110,7 +110,7 @@ typedef struct {
 4 | 47.0 | --- (пропуск) | 31.6
 5 | 52.9 | 53.0 | 30.9
 
-Ручной расчет 6 значений показателя Q по данным варианта 6 (при шаге k = 1, [-1.50; 20.00])
+## Ручной расчет 6 значений показателя Q по данным варианта 6 (при шаге k = 1, [-1.50; 20.00])
 
 1. RPC, переход t = 1 -> t = 2: Q = ln(46.0 / 45.5) = ln(1.01099) ~= +0.01093 в [-1.50; 20.00] -> норма.
 2. RPC, переход t = 2 -> t = 3: Q = ln(46.5 / 46.0) = ln(1.01087) ~= +0.01081 в [-1.50; 20.00] -> норма.
@@ -119,9 +119,10 @@ typedef struct {
 5. NIC, переход t = 2 -> t = 3: Q = ln(57.0 / 53.6) = ln(1.06343) ~= +0.06150 в [-1.50; 20.00] -> норма.
 6. HDD, переход t = 3 -> t = 4: Q = ln(31.6 / 32.4) = ln(0.97531) ~= -0.02500 в [-1.50; 20.00] -> норма.
 
-Сценарий 1: базовый шаг k = 3 и диапазон [-1.50; 20.00]
+## Сценарий 1: базовый шаг k = 3 и диапазон [-1.50; 20.00]
 
-Компонент RPC
+## Компонент RPC
+
 t | X[i] | X[i-3] | Расчет Q[i] = ln(X[i] / X[i-3]) | Q[i] | Норма? (-1.50 <= Q[i] <= 20.00)
 1 | 45.5 | — | Расчет пропускается (i < k) | — | Норма (i <= k)
 2 | 46.0 | — | Расчет пропускается (i < k) | — | Норма (i <= k)
@@ -129,7 +130,8 @@ t | X[i] | X[i-3] | Расчет Q[i] = ln(X[i] / X[i-3]) | Q[i] | Норма? (
 4 | 47.0 | 45.5 | ln(47.0 / 45.5) = ln(1.03297) | +0.03243 | Норма
 5 | 52.9 | 46.0 | ln(52.9 / 46.0) = ln(1.15000) | +0.13976 | Норма
 
-Компонент NIC
+## Компонент NIC
+
 t | X[i] | X[i-3] | Расчет Q[i] = ln(X[i] / X[i-3]) | Q[i] | Норма? (-1.50 <= Q[i] <= 20.00)
 1 | 55.6 | — | Расчет пропускается (i < k) | — | Норма (i <= k)
 2 | 53.6 | — | Расчет пропускается (i < k) | — | Норма (i <= k)
@@ -137,7 +139,8 @@ t | X[i] | X[i-3] | Расчет Q[i] = ln(X[i] / X[i-3]) | Q[i] | Норма? (
 4 | — | 55.6 | Текущее значение X[4] отсутствует | — | Пропуск
 5 | 53.0 | 53.6 | ln(53.0 / 53.6) = ln(0.98881) | -0.01126 | Норма
 
-Компонент HDD
+## Компонент HDD
+
 t | X[i] | X[i-3] | Расчет Q[i] = ln(X[i] / X[i-3]) | Q[i] | Норма? (-1.50 <= Q[i] <= 20.00)
 1 | 33.9 | — | Расчет пропускается (i < k) | — | Норма (i <= k)
 2 | — | — | Текущее значение X[2] отсутствует | — | Пропуск
@@ -147,7 +150,7 @@ t | X[i] | X[i-3] | Расчет Q[i] = ln(X[i] / X[i-3]) | Q[i] | Норма? (
 
 Итог по инцидентам в Сценарии 1: 0 (ни один компонент не перешел в состояние Тревога).
 
-Сценарий 2: проверка правила "ровно один проблемный" (ручной ввод при k = 3, [-1.50; 20.00])
+## Сценарий 2: проверка правила "ровно один проблемный" (ручной ввод при k = 3, [-1.50; 20.00])
 
 Для проверки срабатывания выхода за нижнюю границу (Q < -1.5) и регистрации инцидента подается 5 отсчетов на базе значений варианта 6 (где для HDD на t = 2 задано значение 33.0 вместо пропуска в пресете), где на отсчете t = 5 значение NIC падает с 53.6 (t = 2) до 10.0 (t = 5):
 
@@ -156,7 +159,7 @@ t | X[i] | X[i-3] | Расчет Q[i] = ln(X[i] / X[i-3]) | Q[i] | Норма? (
 - HDD (t = 5, при заданном в этом тесте X[2] = 33.0): Q[5] = ln(30.9 / 33.0) ~= -0.06575 -> НОРМА.
 - Инцидент на t = 5: условие (N_RPC AND A_NIC AND N_HDD) = истина -> зарегистрирован инцидент { time = 5, type = 1, value = -1.67896 }.
 
-Сценарий 3: граничные случаи (/0 и ln(<= 0) при k = 2)
+## Сценарий 3: граничные случаи (/0 и ln(<= 0) при k = 2)
 
 Компонент | Отсчет t | Пара (X[i], X[i - 2]) | Причина ошибки | Результат программы
 NIC | 3 | (40.0, 0.0) | Нулевой знаменатель X[i - 2] = 0 | ОШИБКА (/0)
@@ -164,8 +167,8 @@ HDD | 4 | (20.0, -5.0) | Отрицательное отношение -4.0 <= 0
 HDD | 5 | (0.0, 25.0) | Нулевое отношение 0.0 <= 0 | ОШИБКА (ln<=0)
 
 --------------------------------------------------------------------------
-3. Программная реализация
---------------------------------------------------------------------------
+
+# 3. Программная реализация
 
 Код проекта расположен в файле CursProject.c (стандарт C99) и структурирован по модулям:
 
@@ -176,10 +179,10 @@ HDD | 5 | (0.0, 25.0) | Нулевое отношение 0.0 <= 0 | ОШИБК�
 - Интерфейс ввода и форматирование таблиц: ask_step_k (интерфейсный ввод/валидация), ask_bounds (интерфейсный ввод/валидация), render_menu, render_raw_series, render_component_table, render_timeline_summary, render_incident_table, state_caption.
 
 --------------------------------------------------------------------------
-4. Результаты тестирования программы
---------------------------------------------------------------------------
 
-Контрольный набор варианта 6 при k = 3 и диапазон [-1,50; 20,00]
+# 4. Результаты тестирования программы
+
+## Контрольный набор варианта 6 при k = 3 и диапазон [-1,50; 20,00]
 
 ==========================================================================
   СИСТЕМА МОНИТОРИНГА ОБЛАЧНОЙ ИНФРАСТРУКТУРЫ  |  Вариант 6 (КТ1)
@@ -274,7 +277,7 @@ HDD | 5 | (0.0, 25.0) | Нулевое отношение 0.0 <= 0 | ОШИБК�
   Журнал инцидентов (Incident { time, type, value }):
   -> Инцидентов не зарегистрировано.
 
-Тест регистрации инцидента (ручной ввод, 5 отсчетов, k = 3, [-1,50; 20,00])
+## Тест регистрации инцидента (ручной ввод, 5 отсчетов, k = 3, [-1,50; 20,00])
 
 > Выберите команду: 4
 
@@ -310,14 +313,14 @@ HDD | 5 | (0.0, 25.0) | Нулевое отношение 0.0 <= 0 | ОШИБК�
   +-------+-----+----------------+
 
 --------------------------------------------------------------------------
-5. Вывод
+
+# 5. Вывод
+
+На этапе КТ1 создана модульная консольная программа контроля облачной инфраструктуры для варианта 6. Данные компонентов организованы в массивах структур ComponentSeries и Sample, реализованы вычисление Q[i] = ln(X[i] / X[i - k]) для настраиваемого шага k, пропуск первых k отсчетов и отсутствующих измерений, обработка деления на ноль и неположительного аргумента логарифма, классификация состояний по диапазону [L_min; L_max], регистрация инцидентов в структуру Incident по правилу "ровно один проблемный" и интерактивное меню. Тестирование подтвердило полное совпадение вычислений с ручными расчетами.
+
 --------------------------------------------------------------------------
 
-На этапе создана модульная консольная программа контроля облачной инфраструктуры для варианта 6. Данные компонентов организованы в массивах структур ComponentSeries и Sample, реализованы вычисление Q[i] = ln(X[i] / X[i - k]) для настраиваемого шага k, пропуск первых k отсчетов и отсутствующих измерений, обработка деления на ноль и неположительного аргумента логарифма, классификация состояний по диапазону [L_min; L_max], регистрация инцидентов в структуру Incident по правилу "ровно один проблемный" и интерактивное меню. Тестирование подтвердило полное совпадение вычислений с ручными расчетами.
-
---------------------------------------------------------------------------
-6. Информация о разработчике
---------------------------------------------------------------------------
+# 6. Информация о разработчике
 
 Студент: Васянин Александр Сергеевич
 
