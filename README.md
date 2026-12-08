@@ -193,11 +193,11 @@ typedef struct {
 
 Код проекта расположен в файле `CursProject.c` и структурирован по модулям:
 
-- **Вычисления и контроль ошибок:** `evaluate_log_ratio` (проверка конечности `_isfinite`, `/0`, `ln(<= 0)` и расчёт $Q$).
+- **Вычисления и контроль ошибок:** `evaluate_log_ratio` (проверка конечности `isfinite`, `/0`, `ln(<= 0)` и расчёт $Q$).
 - **Анализ рядов:** `classify_sample` (проверка диапазона $[L_{\min}; L_{\max}]$ и кодов пропуска/ошибки), `process_component_series` (обработка ряда компонента с учётом шага $k$ и пропусков).
-- **Поиск инцидентов:** `is_single_fault_rule` (булева формула «ровно один проблемный»), `detect_incidents` (формирование массива структур `Incident`).
+- **Поиск инцидентов:** `is_single_fault` (булева формула «ровно один проблемный»), `detect_incidents` (формирование массива структур `Incident`).
 - **Управление данными и параметрами:** `init_components`, `fill_variant6_preset`, `parse_telemetry_triple`, `read_manual_telemetry`, `flush_stdin_line`.
-- **Интерфейс и форматирование таблиц:** `ask_step_k`(интерфейсный ввод/валидация), `ask_bounds` (интерфейсный ввод/валидация), `render_menu`, `render_raw_series`, `render_component_table`, `render_timeline_summary`, `render_incident_table`, `state_caption`.
+- **Интерфейс и форматирование таблиц:** `ask_step_k` (интерфейсный ввод/валидация), `ask_bounds` (интерфейсный ввод/валидация), `render_menu`, `render_raw_series`, `render_component_table`, `render_timeline_summary`, `render_incident_table`, `state_caption`.
 
 ---
 
@@ -208,7 +208,7 @@ typedef struct {
 
 ```text
 ==========================================================================
-  СИСТЕМА МОНИТОРИНГА ОБЛАЧНОЙ ИНФРАСТРУКТУРЫ  |  Вариант 6 (КТ2)
+  СИСТЕМА МОНИТОРИНГА ОБЛАЧНОЙ ИНФРАСТРУКТУРЫ  |  Вариант 6
   Компоненты: RPC / NIC / HDD   |   Формула: Q[i] = ln(X[i] / X[i - k])
 ==========================================================================
 
@@ -350,4 +350,5 @@ typedef struct {
 ## 6. Информация о разработчике
 
 **Студент:** Васянин Александр Сергеевич 
+**Группа:** бОТИ-261
 **Год:** 2026
